@@ -25,6 +25,23 @@ CREATE TABLE Admin (
     CONSTRAINT UQ_Admin_Username UNIQUE (adminUsername)
 );
 
+CREATE TABLE ItemType (
+    typeID INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    typeName VARCHAR(50) NOT NULL,
+    CONSTRAINT PK_ItemType PRIMARY KEY (typeID),
+    CONSTRAINT UQ_ItemType_Name UNIQUE (typeName)
+);
+
+CREATE TABLE SubjectCategory (
+    subjectID INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    subjectName VARCHAR(80) NOT NULL,
+    typeID INTEGER,
+    CONSTRAINT PK_SubjectCategory PRIMARY KEY (subjectID),
+    CONSTRAINT UQ_SubjectCategory_Name UNIQUE (subjectName),
+    CONSTRAINT FK_Subject_Type FOREIGN KEY (typeID) REFERENCES ItemType(typeID)
+);
+
+/* [ORIGINAL - DO NOT DELETE YET]
 CREATE TABLE PrelovedItem (
     itemID INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
     userID INTEGER NOT NULL,
@@ -35,6 +52,30 @@ CREATE TABLE PrelovedItem (
     status VARCHAR(30) NOT NULL DEFAULT 'AVAILABLE',
     CONSTRAINT PK_PrelovedItem PRIMARY KEY (itemID),
     CONSTRAINT FK_Item_User FOREIGN KEY (userID) REFERENCES Users(userID),
+    CONSTRAINT CK_Item_Price CHECK (price >= 0)
+);
+*/
+
+-- [MODIFIED] -> Extended with type/subject FKs, stock, sales count, and cover metadata for listings
+CREATE TABLE PrelovedItem (
+    itemID INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    userID INTEGER NOT NULL,
+    itemName VARCHAR(150) NOT NULL,
+    category VARCHAR(80) NOT NULL,
+    description VARCHAR(2000),
+    price DECIMAL(10,2) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'AVAILABLE',
+    typeID INTEGER,
+    subjectID INTEGER,
+    quantityAvailable INTEGER NOT NULL DEFAULT 1,
+    soldCount INTEGER NOT NULL DEFAULT 0,
+    coverBg VARCHAR(20),
+    coverFg VARCHAR(20),
+    hasPhoto SMALLINT NOT NULL DEFAULT 1,
+    CONSTRAINT PK_PrelovedItem PRIMARY KEY (itemID),
+    CONSTRAINT FK_Item_User FOREIGN KEY (userID) REFERENCES Users(userID),
+    CONSTRAINT FK_Item_Type FOREIGN KEY (typeID) REFERENCES ItemType(typeID),
+    CONSTRAINT FK_Item_Subject FOREIGN KEY (subjectID) REFERENCES SubjectCategory(subjectID),
     CONSTRAINT CK_Item_Price CHECK (price >= 0)
 );
 
@@ -83,6 +124,32 @@ CREATE TABLE Report (
 
 CREATE INDEX IDX_Item_User ON PrelovedItem(userID);
 CREATE INDEX IDX_Item_Category ON PrelovedItem(category);
+CREATE INDEX IDX_Item_Type ON PrelovedItem(typeID);
+CREATE INDEX IDX_Item_Subject ON PrelovedItem(subjectID);
 CREATE INDEX IDX_Post_User ON Post(userID);
 CREATE INDEX IDX_Order_User ON Orders(userID);
 CREATE INDEX IDX_Report_Status ON Report(reportStatus);
+
+-- Default lookup seed data for ItemType and SubjectCategory
+INSERT INTO ItemType (typeName) VALUES ('Textbooks');
+INSERT INTO ItemType (typeName) VALUES ('Equipment');
+INSERT INTO ItemType (typeName) VALUES ('Others');
+
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Engineering', (SELECT typeID FROM ItemType WHERE typeName = 'Textbooks'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Science', (SELECT typeID FROM ItemType WHERE typeName = 'Textbooks'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Business', (SELECT typeID FROM ItemType WHERE typeName = 'Textbooks'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Medicine', (SELECT typeID FROM ItemType WHERE typeName = 'Textbooks'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Arts and Languages', (SELECT typeID FROM ItemType WHERE typeName = 'Textbooks'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('IT', (SELECT typeID FROM ItemType WHERE typeName = 'Others'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Lab', (SELECT typeID FROM ItemType WHERE typeName = 'Equipment'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Art and Design', (SELECT typeID FROM ItemType WHERE typeName = 'Equipment'));
+INSERT INTO SubjectCategory (subjectName, typeID)
+    VALUES ('Calculators', (SELECT typeID FROM ItemType WHERE typeName = 'Equipment'));
