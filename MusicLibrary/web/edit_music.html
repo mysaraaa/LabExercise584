@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Music</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>Edit Music</h1>
+    <form action="EditMusicServlet" method="post">
+        <input type="hidden" name="id" id="id">
+        Title: <input type="text" name="title" id="title"><br>
+        Artist: <input type="text" name="artist" id="artist"><br>
+        Genre: <input type="text" name="genre" id="genre"><br>
+        Year Released: <input type="text" name="yearReleased" id="yearReleased"><br>
+        <input type="submit" value="Save Changes">
+    </form>
+
+    <script>
+        // read the note from the web address and fill the boxes
+        var params = new URLSearchParams(window.location.search);
+        ["id", "title", "artist", "genre", "yearReleased"].forEach(function (f) {
+            document.getElementById(f).value = params.get(f) || "";
+        });
+    </script>
+</body>
+</html>
