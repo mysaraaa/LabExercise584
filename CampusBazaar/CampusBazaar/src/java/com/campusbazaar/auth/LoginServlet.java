@@ -29,9 +29,22 @@ public class LoginServlet extends HttpServlet {
 
         try {
             AuthRepository.Account account = repository.findByLogin(login);
+            /* [ORIGINAL - DO NOT DELETE YET]
             if (account == null || !(account.admin
                     ? password.equals(account.passwordHash)
                     : PasswordUtil.verify(password, account.passwordHash))) {
+                fail(request, response, "Invalid username/email or password.", login);
+                return;
+            }
+            */
+
+            // [MODIFIED] -> Support both PBKDF2-hashed passwords and plain-text sample data for all roles (ADMIN, BUYER, SELLER, BOTH)
+            boolean passwordValid = account != null
+                    && account.passwordHash != null
+                    && (account.passwordHash.startsWith("pbkdf2$")
+                        ? PasswordUtil.verify(password, account.passwordHash)
+                        : password.equals(account.passwordHash));
+            if (!passwordValid) {
                 fail(request, response, "Invalid username/email or password.", login);
                 return;
             }
