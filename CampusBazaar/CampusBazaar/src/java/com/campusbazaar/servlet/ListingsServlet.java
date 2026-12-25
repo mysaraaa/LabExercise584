@@ -1,5 +1,6 @@
 package com.campusbazaar.servlet;
 
+import com.campusbazaar.auth.RoleAccess;
 import com.campusbazaar.dao.ListingDao;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -49,6 +50,9 @@ public class ListingsServlet extends HttpServlet {
         request.setAttribute("selectedSubject", selectedSubject);
         request.setAttribute("selectedSort", selectedSort);
         request.setAttribute("selectedDisplay", selectedDisplay);
+        request.setAttribute("isSignedIn", Boolean.valueOf(RoleAccess.isSignedIn(request)));
+        request.setAttribute("canBuy", Boolean.valueOf(RoleAccess.canBuy(request)));
+        request.setAttribute("currentUserId", RoleAccess.getUserId(request));
 
         request.getRequestDispatcher("/WEB-INF/listings.jsp").forward(request, response);
     }

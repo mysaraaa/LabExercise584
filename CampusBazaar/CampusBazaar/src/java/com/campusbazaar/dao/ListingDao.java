@@ -127,6 +127,32 @@ public class ListingDao {
         return listings;
     }
 
+    public ListingBean findById(int itemID) throws SQLException {
+        String sql = "SELECT p.itemID, p.userID, u.username AS sellerName, p.itemName, "
+                + "p.typeID, t.typeName, p.subjectID, p.category, p.description, "
+                + "p.price, p.quantityAvailable, "
+                + "COALESCE(os.orderSold, p.soldCount) AS totalSold, "
+                + "p.status, p.coverBg, p.coverFg, p.hasPhoto "
+                + "FROM PrelovedItem p "
+                + "JOIN Users u ON p.userID = u.userID "
+                + "LEFT JOIN ItemType t ON p.typeID = t.typeID "
+                + "LEFT JOIN SubjectCategory s ON p.subjectID = s.subjectID "
+                + "LEFT JOIN ("
+                + "SELECT itemID, SUM(quantity) AS orderSold FROM Orders GROUP BY itemID"
+                + ") os ON os.itemID = p.itemID "
+                + "WHERE p.itemID = ?";
+        try (Connection con = DBConnection.createConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, itemID);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return readListing(rs);
+                }
+            }
+        }
+        return null;
+    }
+
     private ListingBean readListing(ResultSet rs) throws SQLException {
         ListingBean bean = new ListingBean();
         bean.setItemID(rs.getInt("itemID"));

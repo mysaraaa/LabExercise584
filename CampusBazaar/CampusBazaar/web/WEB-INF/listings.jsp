@@ -105,7 +105,14 @@
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <p class="sm action-note">Buying and reporting are currently unavailable.</p>
+                    <c:if test="${not empty sessionScope.cartMessage}">
+                        <div class="notice-success" role="status"><c:out value="${sessionScope.cartMessage}"/></div>
+                        <c:remove var="cartMessage" scope="session"/>
+                    </c:if>
+                    <c:if test="${not empty sessionScope.cartError}">
+                        <div class="notice-error" role="alert"><c:out value="${sessionScope.cartError}"/></div>
+                        <c:remove var="cartError" scope="session"/>
+                    </c:if>
                     <div class="gr4">
                         <c:forEach var="item" items="${listings}">
                             <div class="it">
@@ -153,8 +160,26 @@
                                 <span class="mem"><c:out value="${item.quantityAvailable}"/> units available</span>
 
                                 <div class="row item-actions">
-                                    <button type="button" class="btn" disabled>Buy</button>
-                                    <button type="button" class="btn r" disabled>Report</button>
+                                    <c:choose>
+                                        <c:when test="${not item.available}">
+                                            <button type="button" class="btn" disabled>Sold out</button>
+                                        </c:when>
+                                        <c:when test="${not empty currentUserId and currentUserId eq item.userID}">
+                                            <button type="button" class="btn" disabled>Your listing</button>
+                                        </c:when>
+                                        <c:when test="${not isSignedIn}">
+                                            <a href="${pageContext.request.contextPath}/login.jsp?required=1" class="btn" data-cb-skip-guard="">Log in to buy</a>
+                                        </c:when>
+                                        <c:when test="${canBuy}">
+                                            <form method="post" action="${pageContext.request.contextPath}/add-to-cart">
+                                                <input type="hidden" name="itemID" value="${item.itemID}">
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="btn" data-cb-skip-guard="">Add to cart</button>
+                                                <button type="submit" name="buyNow" value="1" class="btn o compact" data-cb-skip-guard="">Buy</button>
+                                            </form>
+                                        </c:when>
+                                    </c:choose>
+                                    <button type="button" class="btn r" title="Reporting coming soon" disabled>Report</button>
                                 </div>
                             </div>
                         </c:forEach>
