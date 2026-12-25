@@ -11,7 +11,7 @@ public class LogoutServlet extends HttpServlet {
             throws IOException {
         HttpSession session = request.getSession(false);
         if (session != null) session.invalidate();
-        response.sendRedirect(request.getContextPath() + "/index.html");
+        response.sendRedirect(request.getContextPath() + "/login.jsp?logout=1");
     }
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)

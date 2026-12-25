@@ -19,15 +19,27 @@ public interface AuthRepository {
         public final String passwordHash;
         public final String role;
         public final boolean admin;
+        public final String status;
 
         public Account(String id, String username, String email,
                        String passwordHash, String role, boolean admin) {
+            this(id, username, email, passwordHash, role, admin, "ACTIVE");
+        }
+
+        public Account(String id, String username, String email,
+                       String passwordHash, String role, boolean admin,
+                       String status) {
             this.id = id;
             this.username = username;
             this.email = email;
             this.passwordHash = passwordHash;
             this.role = role;
             this.admin = admin;
+            this.status = status == null || status.trim().isEmpty() ? "ACTIVE" : status.trim();
+        }
+
+        public boolean isActive() {
+            return "ACTIVE".equalsIgnoreCase(status);
         }
     }
 

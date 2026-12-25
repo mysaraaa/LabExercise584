@@ -25,20 +25,19 @@
 </head>
 <body>
 <main class="page-shell">
-    <header class="site-header">
-        <button class="header-menu" type="button" aria-label="Menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M4 8h16M4 16h10"></path>
-            </svg>
-        </button>
-        <a class="brand" href="<%=request.getContextPath()%>/index.html">
-            <img src="<%=request.getContextPath()%>/assets/images/logo.png" alt="CampusBazaar">
+    <header class="site-header bar">
+        <a class="brand logo" href="<%=request.getContextPath()%>/index.html">
+            <img src="<%=request.getContextPath()%>/assets/images/logo.png" alt="CampusBazaar" height="56">
         </a>
-        <nav class="main-nav" aria-label="Main navigation">
-            <a href="<%=request.getContextPath()%>/index.html">About</a>
-            <a href="<%=request.getContextPath()%>/index.html">FAQs</a>
-            <a class="cart-link" href="<%=request.getContextPath()%>/cart.html" aria-label="Cart">
+        <nav class="main-nav nav" aria-label="Main navigation">
+            <a href="<%=request.getContextPath()%>/index.html">Dashboard</a>
+            <a href="<%=request.getContextPath()%>/listings">Listings</a>
+            <a href="<%=request.getContextPath()%>/trading-posts.html">Posts</a>
+            <a href="<%=request.getContextPath()%>/create-item.html">Sell</a>
+            <a href="<%=request.getContextPath()%>/profile.html">Profile</a>
+            <a href="<%=request.getContextPath()%>/admin.html" style="display:none">Admin</a>
+            <a href="<%=request.getContextPath()%>/login.jsp" class="on">Log in</a>
+            <a class="cart-link ib" href="<%=request.getContextPath()%>/cart.html" aria-label="Cart" style="display:none">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round"
                      stroke-linejoin="round" aria-hidden="true">
@@ -46,6 +45,7 @@
                     <circle cx="9" cy="20" r="1.3"></circle>
                     <circle cx="18" cy="20" r="1.3"></circle>
                 </svg>
+                <span data-cb-cart-badge="" class="cart-badge" style="display:none">0</span>
             </a>
         </nav>
     </header>

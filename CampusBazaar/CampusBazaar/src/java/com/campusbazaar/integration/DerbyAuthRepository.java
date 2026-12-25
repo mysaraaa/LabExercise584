@@ -13,7 +13,7 @@ import java.sql.SQLException;
 public class DerbyAuthRepository implements AuthRepository {
     @Override
     public Account findByLogin(String login) throws SQLException {
-        String userSql = "SELECT userID, username, userEmail, password, userRole "
+        String userSql = "SELECT userID, username, userEmail, password, userRole, accountStatus "
                 + "FROM Users WHERE LOWER(username)=LOWER(?) OR LOWER(userEmail)=LOWER(?)";
         try (Connection c = DBConnection.createConnection();
              PreparedStatement ps = c.prepareStatement(userSql)) {
@@ -25,7 +25,8 @@ public class DerbyAuthRepository implements AuthRepository {
                     return new Account(String.valueOf(rs.getInt("userID")),
                             rs.getString("username"), rs.getString("userEmail"),
                             rs.getString("password"), role,
-                            "ADMIN".equalsIgnoreCase(role));
+                            "ADMIN".equalsIgnoreCase(role),
+                            rs.getString("accountStatus"));
                 }
             }
         }
@@ -39,7 +40,7 @@ public class DerbyAuthRepository implements AuthRepository {
                 if (rs.next()) {
                     return new Account("ADMIN-" + rs.getInt("adminID"),
                             rs.getString("adminUsername"), "",
-                            rs.getString("password"), "ADMIN", true);
+                            rs.getString("password"), "ADMIN", true, "ACTIVE");
                 }
             }
         }

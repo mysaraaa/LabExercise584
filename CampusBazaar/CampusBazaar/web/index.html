@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusBazaar Dashboard</title>
 <script>window.__resources={"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "assets/js/react.production.min.js", "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "assets/js/react-dom.production.min.js"};</script>
 <script src="assets/js/dc-runtime.js"></script>
@@ -121,13 +122,18 @@
 body{margin:0;background:#f4f4f2}
 .pg{font-family:'DM Sans',sans-serif;color:#141413;background:#f4f4f2;padding:24px 16px 48px;display:flex;flex-direction:column;gap:32px}
 .wrap{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .logo{font:400 28px 'Instrument Serif',serif;display:flex;align-items:center;gap:8px}
-.nav{display:flex;align-items:center;gap:20px;font-size:14px;font-weight:500}
+.nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:14px;font-weight:500}
+.nav a{color:#141413;text-decoration:none;padding:12px 16px;border-radius:24px;font-weight:500!important}
+.nav a.on{background:#141413;color:#fff}
+.nav .ib{margin-left:8px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid #dcdcd8;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#141413}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .sel,.search{height:44px;border-radius:14px;background:#ebebe8;border:0;padding:0 16px;font:500 14px 'DM Sans',sans-serif;color:#5c5c58;display:flex;align-items:center;justify-content:space-between;gap:24px;box-sizing:border-box}
-.sel{min-width:190px}.search{flex:1;min-width:200px;max-width:380px}
+.sel{min-width:190px}.search{flex:1;min-width:200px;max-width:380px;gap:8px;padding:0 10px 0 16px}
+.search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#141413;font-size:14px;font-weight:500;padding:0;outline:none}
+.search button{width:32px;height:32px;border-radius:9px;border:0;background:#141413;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
 .pill{height:44px;padding:0 20px;border-radius:22px;border:1px solid #dcdcd8;background:#fff;font:600 14px 'DM Sans',sans-serif;color:#141413;cursor:pointer}
 .pill.on{background:#141413;color:#fff;border-color:#141413}
 .hero{border-radius:28px;background:#d6e0cf;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px;padding:56px;min-height:420px;box-sizing:border-box;overflow:hidden}
@@ -192,22 +198,19 @@ a.pill{gap:8px}
 <div class="pg">
 <div class="wrap" style="display:flex;flex-direction:column;gap:20px">
 <div class="bar">
-<button class="ib" aria-label="Menu"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h10"></path></svg></button>
 <a href="index.html" class="logo" style="text-decoration:none;color:#141413"><img src="assets/images/logo.png" alt="CampusBazaar" height="56" style="display:block;height:56px;width:auto;max-width:100%"></a>
-<div class="nav"><a href="#" style="color:#141413;text-decoration:none">About</a><a href="#" style="color:#141413;text-decoration:none">FAQs</a><a href="cart.html" class="ib" aria-label="Cart, 2 items" style="position:relative"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"></path><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle></svg><span style="position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#d32f2f;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;border:2px solid #f4f4f2;line-height:1">2</span></a></div>
+<div class="nav"><a href="index.html" class="on">Dashboard</a><a href="listings">Listings</a><a href="trading-posts.html">Posts</a><a href="create-item.html">Sell</a><a href="profile.html">Profile</a><a href="admin.html" style="display:none">Admin</a><a href="login.jsp">Log in</a><a href="cart.html" class="ib" aria-label="Cart" style="position:relative;display:none"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"></path><circle cx="9" cy="20" r="1.3"></circle><circle cx="18" cy="20" r="1.3"></circle></svg><span data-cb-cart-badge="" style="display:none;position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#d32f2f;color:#fff;font-size:11px;font-weight:600;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;border:2px solid #f4f4f2;line-height:1">0</span></a></div>
 </div>
 <div class="filters">
-<sc-raw-select class="sel" aria-label="Categories"><option>All categories</option><optgroup label="Type"><option>Textbooks</option><option>Equipment</option><option>Others</option></optgroup><optgroup label="Subject"><option>Engineering</option><option>Science</option><option>Business</option><option>Medicine</option><option>Arts and Languages</option><option>IT</option><option>Lab</option><option>Art and Design</option><option>Calculators</option></optgroup></sc-raw-select>
-<div class="sel">New Products <span aria-hidden="true">▾</span></div>
-<label class="search"><span>Search textbooks and equipment…</span><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></label>
-<button class="pill on">Textbooks</button><button class="pill">Equipment</button><button class="pill">Available</button><button class="pill">Sellers</button>
+<form class="search" method="get" action="listings" style="max-width:none"><input type="search" name="q" placeholder="Search textbooks and equipment…" aria-label="Search textbooks and equipment"><button type="submit" aria-label="Search"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button></form>
+<a href="listings?type=Textbooks" class="pill on">Textbooks</a><a href="listings?type=Equipment" class="pill">Equipment</a><a href="listings?type=Others" class="pill">Others</a><a href="listings" class="pill">View all</a>
 </div>
 
 <div class="hero">
 <div>
 <h1>Pass it on.<br>Study smarter.</h1>
 <p>A campus marketplace to buy, sell and swap textbooks and equipment, picked by students and delivered by people you trust.</p>
-<div class="cta"><a href="listings.html" class="btn" style="background:#fff;color:#141413">Start shopping</a><a href="listings.html" class="circ" aria-label="Go"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></div>
+<div class="cta"><a href="listings" class="btn" style="background:#fff;color:#141413">Start shopping</a><a href="listings" class="circ" aria-label="Go"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></div>
 </div>
 <div class="car" sc-camel-on-mouse-enter="{{ pause }}" sc-camel-on-mouse-leave="{{ resume }}">
 <sc-for list="{{ cards }}" as="c" hint-placeholder-count="5">
@@ -237,7 +240,7 @@ a.pill{gap:8px}
 </div>
 
 <div class="wrap sec">
-<div class="head"><span>Catalog</span><a href="listings.html" class="pill">View all</a></div>
+<div class="head"><span>Catalog</span><a href="listings" class="pill">View all</a></div>
 <h2 class="h2">Fresh arrivals and<br>new listings.</h2>
 <div class="grid">
 <div class="card"><div class="cv" style="background:#e9d9c8"><button class="tag">Add to collection <span style="font-size:18px;color:#141413">+</span></button><div class="bk" style="width:150px;height:220px;background:#c9633f;color:#fff"><i>Textbook</i><b>Calculus I</b></div></div><div><h3>Calculus I</h3><span>[Seller name] · RM [price]</span></div></div>
@@ -251,7 +254,7 @@ a.pill{gap:8px}
 <h2 class="h2">Listings and offers for<br>every student</h2>
 <div class="offer">
 <div style="background:#efefec"><div class="bk" style="width:200px;height:290px;background:#e8d3b0;transform:rotate(-4deg)"><i>Editor's pick</i><b>Study Starter Bundle</b></div></div>
-<div style="background:linear-gradient(135deg,#fbe3d2,#fdf1e8)"><div class="panel"><span style="font-size:12px;font-weight:600;background:#f4f4f2;border-radius:12px;padding:4px 12px">Offers</span><h4>Exclusive deals await</h4><p>Get the textbooks and equipment you need at friendlier prices. Selected offers for members only.</p><div class="cta"><a href="listings.html" class="btn">Try now</a><a href="listings.html" class="circ" style="background:#f4f4f2" aria-label="Go"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></div></div></div>
+<div style="background:linear-gradient(135deg,#fbe3d2,#fdf1e8)"><div class="panel"><span style="font-size:12px;font-weight:600;background:#f4f4f2;border-radius:12px;padding:4px 12px">Offers</span><h4>Exclusive deals await</h4><p>Get the textbooks and equipment you need at friendlier prices. Selected offers for members only.</p><div class="cta"><a href="listings" class="btn">Try now</a><a href="listings" class="circ" style="background:#f4f4f2" aria-label="Go"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"></path></svg></a></div></div></div>
 </div>
 </div>
 

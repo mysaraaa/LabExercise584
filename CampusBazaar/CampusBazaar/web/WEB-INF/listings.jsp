@@ -22,13 +22,15 @@
                 <a href="${pageContext.request.contextPath}/trading-posts.html">Posts</a>
                 <a href="${pageContext.request.contextPath}/create-item.html">Sell</a>
                 <a href="${pageContext.request.contextPath}/profile.html">Profile</a>
+                <a href="${pageContext.request.contextPath}/admin.html" style="display:none">Admin</a>
                 <a href="${pageContext.request.contextPath}/login.jsp">Log in</a>
-                <a href="${pageContext.request.contextPath}/cart.html" class="ib" aria-label="Cart">
+                <a href="${pageContext.request.contextPath}/cart.html" class="ib" aria-label="Cart" style="display:none">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"></path>
                         <circle cx="9" cy="20" r="1.3"></circle>
                         <circle cx="18" cy="20" r="1.3"></circle>
                     </svg>
+                    <span data-cb-cart-badge="" class="cart-badge" style="display:none">0</span>
                 </a>
             </div>
         </div>
@@ -46,19 +48,19 @@
                 </button>
             </div>
 
-            <select name="type" class="pill" aria-label="Type" onchange="this.form.submit()">
+            <select name="type" id="typeFilter" class="pill" aria-label="Type">
                 <option value="">All types</option>
                 <c:forEach var="t" items="${types}">
-                    <option value="<c:out value='${t.typeName}'/>" <c:if test="${selectedType eq t.typeName}">selected</c:if>>
+                    <option value="<c:out value='${t.typeName}'/>" data-type-id="${t.typeID}" <c:if test="${selectedType eq t.typeName}">selected</c:if>>
                         <c:out value="${t.typeName}"/>
                     </option>
                 </c:forEach>
             </select>
 
-            <select name="subject" class="pill" aria-label="Subject" onchange="this.form.submit()">
+            <select name="subject" id="subjectFilter" class="pill" aria-label="Subject" onchange="this.form.submit()">
                 <option value="">All subjects</option>
                 <c:forEach var="s" items="${subjects}">
-                    <option value="<c:out value='${s.subjectName}'/>" <c:if test="${selectedSubject eq s.subjectName}">selected</c:if>>
+                    <option value="<c:out value='${s.subjectName}'/>" data-type-id="${s.typeID}" <c:if test="${selectedSubject eq s.subjectName}">selected</c:if>>
                         <c:out value="${s.subjectName}"/>
                     </option>
                 </c:forEach>
@@ -162,6 +164,37 @@
         </div>
     </div>
 </div>
+<script>
+(function () {
+    var typeSelect = document.getElementById('typeFilter');
+    var subjectSelect = document.getElementById('subjectFilter');
+    if (!typeSelect || !subjectSelect) return;
+
+    function syncSubjects(resetIfHidden) {
+        var opt = typeSelect.options[typeSelect.selectedIndex];
+        var activeTypeId = opt ? (opt.getAttribute('data-type-id') || '') : '';
+        var selectedHidden = false;
+        for (var i = 1; i < subjectSelect.options.length; i++) {
+            var sOpt = subjectSelect.options[i];
+            var match = !activeTypeId || sOpt.getAttribute('data-type-id') === activeTypeId;
+            sOpt.hidden = !match;
+            sOpt.disabled = !match;
+            if (!match && sOpt.selected) {
+                selectedHidden = true;
+            }
+        }
+        if (resetIfHidden && selectedHidden) {
+            subjectSelect.value = '';
+        }
+    }
+
+    syncSubjects(false);
+    typeSelect.addEventListener('change', function () {
+        syncSubjects(true);
+        typeSelect.form.submit();
+    });
+}());
+</script>
 <script src="${pageContext.request.contextPath}/js/navigation.js" defer></script>
 </body>
 </html>

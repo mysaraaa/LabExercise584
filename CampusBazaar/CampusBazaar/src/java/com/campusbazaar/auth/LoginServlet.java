@@ -1,14 +1,19 @@
 package com.campusbazaar.auth;
 
+import com.campusbazaar.filter.AuthFilter;
 import com.campusbazaar.integration.AuthRepository;
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.sql.SQLException;
+import java.util.Locale;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.*;
-import java.security.GeneralSecurityException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
-@WebServlet(name="LoginServlet", urlPatterns={"/login"})
+@WebServlet(name = "LoginServlet", urlPatterns = {"/login"})
 public class LoginServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
@@ -29,16 +34,6 @@ public class LoginServlet extends HttpServlet {
 
         try {
             AuthRepository.Account account = repository.findByLogin(login);
-            /* [ORIGINAL - DO NOT DELETE YET]
-            if (account == null || !(account.admin
-                    ? password.equals(account.passwordHash)
-                    : PasswordUtil.verify(password, account.passwordHash))) {
-                fail(request, response, "Invalid username/email or password.", login);
-                return;
-            }
-            */
-
-            // [MODIFIED] -> Support both PBKDF2-hashed passwords and plain-text sample data for all roles (ADMIN, BUYER, SELLER, BOTH)
             boolean passwordValid = account != null
                     && account.passwordHash != null
                     && (account.passwordHash.startsWith("pbkdf2$")
@@ -49,19 +44,36 @@ public class LoginServlet extends HttpServlet {
                 return;
             }
 
+            if (!account.isActive()) {
+                fail(request, response, "Your account is currently "
+                        + account.status.toLowerCase(Locale.ENGLISH)
+                        + ". Please contact an administrator.", login);
+                return;
+            }
+
             HttpSession old = request.getSession(false);
             Object guestCart = old == null ? null : old.getAttribute("guestCart");
             Object cart = old == null ? null : old.getAttribute("cart");
             Object cartItems = old == null ? null : old.getAttribute("cartItems");
             String redirectAfterLogin = old == null ? null
                     : (String) old.getAttribute("redirectAfterLogin");
-            if (old != null) old.invalidate();
+            if (old != null) {
+                old.invalidate();
+            }
 
             HttpSession session = request.getSession(true);
             request.changeSessionId();
-            if (guestCart != null) session.setAttribute("guestCart", guestCart);
-            if (cart != null) session.setAttribute("cart", cart);
-            if (cartItems != null) session.setAttribute("cartItems", cartItems);
+            if (RoleAccess.canBuyRole(account.role, account.admin)) {
+                if (guestCart != null) {
+                    session.setAttribute("guestCart", guestCart);
+                }
+                if (cart != null) {
+                    session.setAttribute("cart", cart);
+                }
+                if (cartItems != null) {
+                    session.setAttribute("cartItems", cartItems);
+                }
+            }
             session.setAttribute("userId", account.id);
             session.setAttribute("username", account.username);
             session.setAttribute("email", account.email);
@@ -73,14 +85,12 @@ public class LoginServlet extends HttpServlet {
             if (account.admin) {
                 response.sendRedirect(request.getContextPath() + "/admin.html");
             } else if (redirectAfterLogin != null
-                    && redirectAfterLogin.startsWith("/")
-                    && !redirectAfterLogin.startsWith("//")
-                    && redirectAfterLogin.indexOf(':') < 0) {
+                    && AuthFilter.canRoleAccessPath(account.role, account.admin, redirectAfterLogin)) {
                 response.sendRedirect(request.getContextPath() + redirectAfterLogin);
             } else {
                 response.sendRedirect(request.getContextPath() + "/index.html");
             }
-                } catch (SQLException ex) {
+        } catch (SQLException ex) {
             throw new ServletException("Unable to access account data.", ex);
         } catch (GeneralSecurityException ex) {
             throw new ServletException("Unable to verify password.", ex);
@@ -93,5 +103,8 @@ public class LoginServlet extends HttpServlet {
         req.setAttribute("loginValue", login);
         req.getRequestDispatcher("/login.jsp").forward(req, res);
     }
-    private String trim(String value) { return value == null ? "" : value.trim(); }
+
+    private String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
 }
