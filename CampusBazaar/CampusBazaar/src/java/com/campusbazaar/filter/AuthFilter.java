@@ -75,18 +75,6 @@ public class AuthFilter implements Filter {
     }
 
     private boolean isPublicPath(String path) {
-        /* [ORIGINAL - DO NOT DELETE YET]
-        return path == null || path.isEmpty() || path.equals("/")
-                || path.equals("/index.html") || path.equals("/index.jsp")
-                || path.equals("/listings.html") || path.equals("/listings.jsp")
-                || path.equals("/login.html") || path.equals("/login.jsp")
-                || path.equals("/login") || path.equals("/register") || path.equals("/logout")
-                || path.equals("/session-status")
-                || path.startsWith("/assets/") || path.startsWith("/css/")
-                || path.startsWith("/js/") || path.startsWith("/fonts/");
-        */
-
-        // [MODIFIED] -> Allow public access to /listings servlet alongside listings.html and listings.jsp
         return path == null || path.isEmpty() || path.equals("/")
                 || path.equals("/index.html") || path.equals("/index.jsp")
                 || path.equals("/listings") || path.equals("/listings.html") || path.equals("/listings.jsp")

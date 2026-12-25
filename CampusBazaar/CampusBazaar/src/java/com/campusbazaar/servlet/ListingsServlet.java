@@ -1,20 +1,15 @@
 package com.campusbazaar.servlet;
 
-import com.campusbazaar.bean.ItemTypeBean;
-import com.campusbazaar.bean.ListingBean;
-import com.campusbazaar.bean.SubjectCategoryBean;
 import com.campusbazaar.dao.ListingDao;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Collections;
-import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-@WebServlet(name = "ListingsServlet", urlPatterns = {"/listings", "/listings.html"})
+@WebServlet(name = "ListingsServlet", urlPatterns = {"/listings", "/listings.html", "/listings.jsp"})
 public class ListingsServlet extends HttpServlet {
 
     @Override
@@ -26,32 +21,36 @@ public class ListingsServlet extends HttpServlet {
         String selectedType = trim(request.getParameter("type"));
         String selectedSubject = trim(request.getParameter("subject"));
         String selectedSort = normalizeSort(trim(request.getParameter("sort")));
-        int selectedDisplay = normalizeDisplay(trim(request.getParameter("display")));
-
-        ListingDao dao = new ListingDao();
-        List<ItemTypeBean> types = Collections.emptyList();
-        List<SubjectCategoryBean> subjects = Collections.emptyList();
-        List<ListingBean> listings = Collections.emptyList();
-
-        try {
-            types = dao.getAllTypes();
-            subjects = dao.getAllSubjects();
-            listings = dao.findListings(searchQuery, selectedType, selectedSubject,
-                    selectedSort, selectedDisplay);
-        } catch (SQLException ex) {
-            request.setAttribute("dbError", "Unable to load listings from database: " + ex.getMessage());
+        String display = trim(request.getParameter("display"));
+        int selectedDisplay = ListingDao.DEFAULT_LIMIT;
+        if (!display.isEmpty()) {
+            try {
+                selectedDisplay = ListingDao.normalizeDisplay(Integer.parseInt(display));
+            } catch (NumberFormatException ex) {
+                selectedDisplay = ListingDao.DEFAULT_LIMIT;
+            }
         }
 
-        request.setAttribute("types", types);
-        request.setAttribute("subjects", subjects);
-        request.setAttribute("listings", listings);
+        ListingDao dao = new ListingDao();
+        try {
+            request.setAttribute("types", dao.getAllTypes());
+            request.setAttribute("subjects", dao.getAllSubjects());
+            request.setAttribute("listings", dao.findListings(searchQuery, selectedType,
+                    selectedSubject, selectedSort, selectedDisplay));
+        } catch (SQLException ex) {
+            log("Unable to load listings", ex);
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            request.setAttribute("dbError", "Listings are unavailable. Please try again later.");
+        }
+
+        request.setAttribute("displayLimits", ListingDao.DISPLAY_LIMITS);
         request.setAttribute("searchQuery", searchQuery);
         request.setAttribute("selectedType", selectedType);
         request.setAttribute("selectedSubject", selectedSubject);
         request.setAttribute("selectedSort", selectedSort);
-        request.setAttribute("selectedDisplay", Integer.valueOf(selectedDisplay));
+        request.setAttribute("selectedDisplay", selectedDisplay);
 
-        request.getRequestDispatcher("/listings.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/listings.jsp").forward(request, response);
     }
 
     private String normalizeSort(String sort) {
@@ -59,21 +58,6 @@ public class ListingsServlet extends HttpServlet {
             return sort;
         }
         return "best_selling";
-    }
-
-    private int normalizeDisplay(String display) {
-        if (display.isEmpty()) {
-            return 24;
-        }
-        try {
-            int value = Integer.parseInt(display);
-            if (value == 4 || value == 8 || value == 12 || value == 24) {
-                return value;
-            }
-        } catch (NumberFormatException ignore) {
-            // Fall through to default display count.
-        }
-        return 24;
     }
 
     private String trim(String value) {

@@ -9,28 +9,31 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class ListingDao {
+    public static final int DEFAULT_LIMIT = 24;
+    public static final List<Integer> DISPLAY_LIMITS =
+            Collections.unmodifiableList(Arrays.asList(4, 8, 12, DEFAULT_LIMIT));
     private static final int POPULAR_THRESHOLD = 15;
+
+    public static int normalizeDisplay(int limit) {
+        return DISPLAY_LIMITS.contains(limit) ? limit : DEFAULT_LIMIT;
+    }
 
     public List<ItemTypeBean> getAllTypes() throws SQLException {
         List<ItemTypeBean> types = new ArrayList<ItemTypeBean>();
         String sql = "SELECT typeID, typeName FROM ItemType ORDER BY typeID ASC";
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            con = DBConnection.createConnection();
-            ps = con.prepareStatement(sql);
-            rs = ps.executeQuery();
+        try (Connection con = DBConnection.createConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 types.add(new ItemTypeBean(
                         rs.getInt("typeID"),
                         rs.getString("typeName")));
             }
-        } finally {
-            closeQuietly(rs, ps, con);
         }
         return types;
     }
@@ -38,21 +41,15 @@ public class ListingDao {
     public List<SubjectCategoryBean> getAllSubjects() throws SQLException {
         List<SubjectCategoryBean> subjects = new ArrayList<SubjectCategoryBean>();
         String sql = "SELECT subjectID, subjectName, typeID FROM SubjectCategory ORDER BY subjectID ASC";
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            con = DBConnection.createConnection();
-            ps = con.prepareStatement(sql);
-            rs = ps.executeQuery();
+        try (Connection con = DBConnection.createConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 subjects.add(new SubjectCategoryBean(
                         rs.getInt("subjectID"),
                         rs.getString("subjectName"),
-                        rs.getInt("typeID")));
+                        (Integer) rs.getObject("typeID")));
             }
-        } finally {
-            closeQuietly(rs, ps, con);
         }
         return subjects;
     }
@@ -62,11 +59,12 @@ public class ListingDao {
         List<ListingBean> listings = new ArrayList<ListingBean>();
         List<Object> params = new ArrayList<Object>();
 
+        // Use the stored count only for items with no recorded orders.
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT p.itemID, p.userID, u.username AS sellerName, p.itemName, ")
            .append("p.typeID, t.typeName, p.subjectID, p.category, p.description, ")
            .append("p.price, p.quantityAvailable, ")
-           .append("(p.soldCount + COALESCE(os.orderSold, 0)) AS totalSold, ")
+           .append("COALESCE(os.orderSold, p.soldCount) AS totalSold, ")
            .append("p.status, p.coverBg, p.coverFg, p.hasPhoto ")
            .append("FROM PrelovedItem p ")
            .append("JOIN Users u ON p.userID = u.userID ")
@@ -77,7 +75,6 @@ public class ListingDao {
            .append(") os ON os.itemID = p.itemID ")
            .append("WHERE 1=1");
 
-        // Dynamic parameterized filters (following MusicLibrary search pattern).
         if (keyword != null && !keyword.trim().isEmpty()) {
             String pattern = "%" + keyword.trim().toLowerCase() + "%";
             sql.append(" AND (")
@@ -99,81 +96,59 @@ public class ListingDao {
         }
 
         if (subjectName != null && !subjectName.trim().isEmpty()) {
-            String subject = subjectName.trim();
-            sql.append(" AND (LOWER(p.category) = LOWER(?) OR LOWER(COALESCE(s.subjectName, '')) = LOWER(?))");
-            params.add(subject);
-            params.add(subject);
+            // Older items may have only a category and no linked subject.
+            sql.append(" AND (LOWER(s.subjectName) = LOWER(?) ")
+               .append("OR (p.subjectID IS NULL AND LOWER(TRIM(p.category)) = LOWER(?)))");
+            params.add(subjectName.trim());
+            params.add(subjectName.trim());
         }
 
-        // Allowlisted sorting clause (prevents SQL injection).
         if ("price_asc".equals(sortBy)) {
             sql.append(" ORDER BY p.price ASC, p.itemID ASC");
         } else if ("price_desc".equals(sortBy)) {
             sql.append(" ORDER BY p.price DESC, p.itemID ASC");
         } else {
-            sql.append(" ORDER BY (p.soldCount + COALESCE(os.orderSold, 0)) DESC, p.itemID ASC");
+            sql.append(" ORDER BY totalSold DESC, p.itemID ASC");
         }
 
-        // Validated Apache Derby row limit syntax.
-        int safeLimit = sanitizeLimit(displayLimit);
-        sql.append(" FETCH FIRST ").append(safeLimit).append(" ROWS ONLY");
+        sql.append(" FETCH FIRST ").append(normalizeDisplay(displayLimit)).append(" ROWS ONLY");
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        try {
-            con = DBConnection.createConnection();
-            ps = con.prepareStatement(sql.toString());
+        try (Connection con = DBConnection.createConnection();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
             for (int i = 0; i < params.size(); i++) {
                 ps.setObject(i + 1, params.get(i));
             }
-            rs = ps.executeQuery();
-            while (rs.next()) {
-                ListingBean bean = new ListingBean();
-                bean.setItemID(rs.getInt("itemID"));
-                bean.setUserID(rs.getInt("userID"));
-                bean.setSellerName(rs.getString("sellerName"));
-                bean.setItemName(rs.getString("itemName"));
-                bean.setTypeID(rs.getInt("typeID"));
-                bean.setTypeName(rs.getString("typeName"));
-                bean.setSubjectID(rs.getInt("subjectID"));
-                bean.setCategory(rs.getString("category"));
-                bean.setDescription(rs.getString("description"));
-                bean.setPrice(rs.getBigDecimal("price"));
-                bean.setQuantityAvailable(rs.getInt("quantityAvailable"));
-                int totalSold = rs.getInt("totalSold");
-                bean.setSoldCount(totalSold);
-                bean.setPopular(totalSold >= POPULAR_THRESHOLD);
-                bean.setStatus(rs.getString("status"));
-                String bg = rs.getString("coverBg");
-                String fg = rs.getString("coverFg");
-                bean.setCoverBg(bg == null || bg.trim().isEmpty() ? "#1f3b34" : bg);
-                bean.setCoverFg(fg == null || fg.trim().isEmpty() ? "#ffffff" : fg);
-                bean.setHasPhoto(rs.getShort("hasPhoto") == 1);
-                listings.add(bean);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    listings.add(readListing(rs));
+                }
             }
-        } finally {
-            closeQuietly(rs, ps, con);
         }
         return listings;
     }
 
-    private int sanitizeLimit(int value) {
-        if (value == 4 || value == 8 || value == 12 || value == 24) {
-            return value;
-        }
-        return 24;
-    }
-
-    private void closeQuietly(ResultSet rs, PreparedStatement ps, Connection con) {
-        if (rs != null) {
-            try { rs.close(); } catch (SQLException ignore) { }
-        }
-        if (ps != null) {
-            try { ps.close(); } catch (SQLException ignore) { }
-        }
-        if (con != null) {
-            try { con.close(); } catch (SQLException ignore) { }
-        }
+    private ListingBean readListing(ResultSet rs) throws SQLException {
+        ListingBean bean = new ListingBean();
+        bean.setItemID(rs.getInt("itemID"));
+        bean.setUserID(rs.getInt("userID"));
+        bean.setSellerName(rs.getString("sellerName"));
+        bean.setItemName(rs.getString("itemName"));
+        bean.setTypeID((Integer) rs.getObject("typeID"));
+        bean.setTypeName(rs.getString("typeName"));
+        bean.setSubjectID((Integer) rs.getObject("subjectID"));
+        bean.setCategory(rs.getString("category"));
+        bean.setDescription(rs.getString("description"));
+        bean.setPrice(rs.getBigDecimal("price"));
+        bean.setQuantityAvailable(rs.getInt("quantityAvailable"));
+        int totalSold = rs.getInt("totalSold");
+        bean.setSoldCount(totalSold);
+        bean.setPopular(totalSold >= POPULAR_THRESHOLD);
+        bean.setStatus(rs.getString("status"));
+        String bg = rs.getString("coverBg");
+        String fg = rs.getString("coverFg");
+        bean.setCoverBg(bg == null || bg.trim().isEmpty() ? "#1f3b34" : bg);
+        bean.setCoverFg(fg == null || fg.trim().isEmpty() ? "#ffffff" : fg);
+        bean.setHasPhoto(rs.getShort("hasPhoto") == 1);
+        return bean;
     }
 }

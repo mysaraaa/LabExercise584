@@ -7,11 +7,11 @@ public class SubjectCategoryBean implements Serializable {
 
     private int subjectID;
     private String subjectName;
-    private int typeID;
+    private Integer typeID;
 
     public SubjectCategoryBean() { }
 
-    public SubjectCategoryBean(int subjectID, String subjectName, int typeID) {
+    public SubjectCategoryBean(int subjectID, String subjectName, Integer typeID) {
         this.subjectID = subjectID;
         this.subjectName = subjectName;
         this.typeID = typeID;
@@ -33,11 +33,11 @@ public class SubjectCategoryBean implements Serializable {
         this.subjectName = subjectName;
     }
 
-    public int getTypeID() {
+    public Integer getTypeID() {
         return typeID;
     }
 
-    public void setTypeID(int typeID) {
+    public void setTypeID(Integer typeID) {
         this.typeID = typeID;
     }
 }

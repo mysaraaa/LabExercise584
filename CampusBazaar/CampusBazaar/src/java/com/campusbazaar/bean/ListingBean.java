@@ -10,9 +10,9 @@ public class ListingBean implements Serializable {
     private int userID;
     private String sellerName;
     private String itemName;
-    private int typeID;
+    private Integer typeID;
     private String typeName;
-    private int subjectID;
+    private Integer subjectID;
     private String category;
     private String description;
     private BigDecimal price;
@@ -58,11 +58,11 @@ public class ListingBean implements Serializable {
         this.itemName = itemName;
     }
 
-    public int getTypeID() {
+    public Integer getTypeID() {
         return typeID;
     }
 
-    public void setTypeID(int typeID) {
+    public void setTypeID(Integer typeID) {
         this.typeID = typeID;
     }
 
@@ -74,11 +74,11 @@ public class ListingBean implements Serializable {
         this.typeName = typeName;
     }
 
-    public int getSubjectID() {
+    public Integer getSubjectID() {
         return subjectID;
     }
 
-    public void setSubjectID(int subjectID) {
+    public void setSubjectID(Integer subjectID) {
         this.subjectID = subjectID;
     }
 
